@@ -52,7 +52,6 @@ Module.register("MMM-EARTH", {
 
         // Set locale.
         this.url = this.getUrl();
-        this.today = "";
         this.earth = {};
         this.activeItem = 0;
         this.rotateInterval = null;
@@ -159,15 +158,22 @@ Module.register("MMM-EARTH", {
         } else if (mode == "enhancedThumb") {
             url = "https://epic.gsfc.nasa.gov/api/enhanced";
         } else {
-            console.log("Error can't get EARTH url" + response.statusCode);
+            Log.error(this.name + ": unknown mode \"" + mode + "\", using Natural");
+            this.config.mode = "Natural";
+            url = "https://epic.gsfc.nasa.gov/api/natural";
         }
 
         return url;
     },
 
     processEARTH: function(data) {
-        this.today = data.Today;
-        this.earth = data;
+        // Skip pictures without a name or date, because their address can't be built
+        const pictures = data.filter(picture => picture && picture.image && picture.date);
+        if (pictures.length === 0) {
+            Log.error(this.name + ": no usable pictures received");
+            return;
+        }
+        this.earth = pictures;
         //    console.log(this.earth); // for checking in dev console
         this.loaded = true;
     },
@@ -194,17 +200,16 @@ Module.register("MMM-EARTH", {
 
 
     socketNotificationReceived: function(notification, payload) {
-        if (notification === "EARTH_RESULTS") {
-            this.processEARTH(payload);
-
+        // Every copy of the module gets every reply, so only use the one for our own url
+        if (notification !== "EARTH_RESULTS" || payload.url !== this.url) {
+            return;
         }
+        this.processEARTH(payload.pictures);
 
-        if (this.rotateInterval == null) {
+        if (this.loaded && this.rotateInterval == null) {
             this.scheduleCarousel();
         }
-        this.updateDom(this.config.fadeSpeed);
-
-        this.updateDom(this.config.initialLoadDelay);
+        this.updateDom(this.config.animationSpeed);
     },
 
 });
