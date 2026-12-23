@@ -29,7 +29,7 @@ module.exports = NodeHelper.create({
                 throw new Error("no pictures in reply");
             }
             console.log("MMM-EARTH: received " + result.length + " pictures");
-            this.sendSocketNotification('EARTH_RESULTS', result);
+            this.sendSocketNotification('EARTH_RESULTS', { url: url, pictures: result });
         } catch (error) {
             if (this.retries.has(url)) {
                 return;
