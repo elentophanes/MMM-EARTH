@@ -61,6 +61,7 @@ NASA's Earth Polychromatic Imaging Camera (EPIC), aboard NOAA's DSCOVR satellite
 | `header` | `"Your Header"` | Add header between the `""` if desired. |
 | `MaxWidth` | `"50%"`|  Choose width of image. Should be the same as MaxHeight. |
 | `MaxHeight` | `"50%"` | Choose height of image. Should be the same as MaxWidth. |
+| `roundCrop` | `false` | `true` cuts off the black background around the Earth, for mirrors with a coloured background. The circle follows the distance of the satellite. Not used in Lunar mode, because it would cut the moon. |
 
 This module would not be possible without the unfailing patience, generosity and kindness of:
 ## cowboysdude (Module Developer Extraordinaire & Tutor) 

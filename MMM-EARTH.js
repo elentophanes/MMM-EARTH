@@ -19,6 +19,7 @@ Module.register("MMM-EARTH", {
         MaxWidth: "50%", // Should be the same as MaxHeight
         MaxHeight: "50%", // Should be the same as MaxWidth
         rotateInterval: 10 * 1000,
+        roundCrop: false, // true = cut off the black background around the Earth
 
         MonthsArray: {
             "Jan": "01",
@@ -105,9 +106,29 @@ Module.register("MMM-EARTH", {
                 earthPhoto.innerHTML = '<img src="https://epic.gsfc.nasa.gov/archive/enhanced/' + daily + '/thumbs/' + earthImg + '.jpg"  width="' + this.config.MaxWidth + '" height="' + this.config.MaxHeight + '">';
             }
 
+            const crop = this.getCrop(earth);
+            const img = earthPhoto.querySelector("img");
+            if (crop && img) {
+                img.style.clipPath = crop;
+            }
+
         }
         wrapper.appendChild(earthPhoto);
         return wrapper;
+    },
+
+    // The satellite's distance changes by about 15%, and with it the size of the Earth in the photo.
+    // So the crop follows the distance, plus 1 pixel so that nothing of the Earth is lost.
+    getCrop: function(earth) {
+        const position = earth.dscovr_j2000_position; // in km, seen from the Earth
+        if (!this.config.roundCrop || this.config.mode == "Lunar" || !position) { // Lunar: a circle would cut the moon
+            return null;
+        }
+        const distance = Math.hypot(position.x, position.y, position.z);
+        // Measured in photos: the Earth's radius, in % of the photo's width, times the distance
+        const size = this.config.mode.startsWith("enhanced") || this.config.mode == "Enhanced" ? 57100000 : 58950000;
+        const radius = size / distance;
+        return radius > 0 && radius < 50 ? "circle(calc(" + radius.toFixed(2) + "% + 1px))" : null;
     },
 
     /////  Add this function to the modules you want to control with voice //////
