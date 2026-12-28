@@ -16,6 +16,7 @@ module.exports = NodeHelper.create({
     start: function() {
         console.log("Starting module: " + this.name);
         this.retries = new Map();     // waiting retries, one per url
+        this.empty = new Set();       // urls where NASA has no pictures now
     },
 
     getEARTH: async function(url, retryDelay = FIRST_RETRY) {
@@ -26,8 +27,13 @@ module.exports = NodeHelper.create({
             }
             const result = await response.json();
             if (!Array.isArray(result) || result.length === 0) {
+                if (Array.isArray(result)) {
+                    this.empty.add(url);
+                    this.sendSocketNotification('EARTH_EMPTY', { url: url });
+                }
                 throw new Error("no pictures in reply");
             }
+            this.empty.delete(url);
             console.log("MMM-EARTH: received " + result.length + " pictures");
             this.sendSocketNotification('EARTH_RESULTS', { url: url, pictures: result });
         } catch (error) {
@@ -44,9 +50,15 @@ module.exports = NodeHelper.create({
     },
 
     socketNotificationReceived: function(notification, payload) {
+        if (notification !== 'GET_EARTH') {
+            return;
+        }
         // While a retry is waiting, let it handle the request
-        if (notification === 'GET_EARTH' && !this.retries.has(payload)) {
+        if (!this.retries.has(payload)) {
             this.getEARTH(payload);
+        } else if (this.empty.has(payload)) {
+            // The retry can take an hour, so tell a page that was just opened what is going on
+            this.sendSocketNotification('EARTH_EMPTY', { url: payload });
         }
     }
 });

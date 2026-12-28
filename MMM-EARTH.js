@@ -53,6 +53,7 @@ Module.register("MMM-EARTH", {
         // Set locale.
         this.url = this.getUrl();
         this.earth = {};
+        this.empty = false; // true = NASA has no pictures now
         this.activeItem = 0;
         this.rotateInterval = null;
         this.scheduleUpdate();
@@ -65,6 +66,12 @@ Module.register("MMM-EARTH", {
         const wrapper = document.createElement("div");
         wrapper.className = "wrapper";
 
+        if (!this.loaded && this.empty) {
+            const day = this.config.mode == "Lunar" ? " of 5 July 2016" : "";
+            wrapper.innerHTML = "NASA has no pictures" + day + " at the moment";
+            wrapper.className = "bright light small";
+            return wrapper;
+        }
         if (!this.loaded) {
             wrapper.innerHTML = "Hello, Mother Earth...<img src='modules/MMM-EARTH/loading/loading.gif' width='22' height='22'>";
             wrapper.className = "bright light small";
@@ -201,7 +208,14 @@ Module.register("MMM-EARTH", {
 
     socketNotificationReceived: function(notification, payload) {
         // Every copy of the module gets every reply, so only use the one for our own url
-        if (notification !== "EARTH_RESULTS" || payload.url !== this.url) {
+        if (payload.url !== this.url) {
+            return;
+        }
+        if (notification === "EARTH_EMPTY" && !this.loaded && !this.empty) {
+            this.empty = true;
+            this.updateDom(this.config.animationSpeed);
+        }
+        if (notification !== "EARTH_RESULTS") {
             return;
         }
         this.processEARTH(payload.pictures);

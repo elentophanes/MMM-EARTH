@@ -27,6 +27,7 @@ NASA's Earth Polychromatic Imaging Camera (EPIC), aboard NOAA's DSCOVR satellite
 * No API key is necessary but these limits apply.
 * 50 requests per IP address per day.
 * If a request fails, the module logs the reason and tries again after 30 seconds, then waits longer each time, up to 1 hour.
+* If NASA has no pictures, the module says so, and shows them as soon as they are there. In December 2026 this was the case for `Lunar` mode.
 * Needs Node.js 18 or newer.
 
 ## Installation of module and dependencies
