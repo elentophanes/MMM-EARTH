@@ -2,14 +2,14 @@
 
 A MagicMirror module to display real time pictures of the Earth as it rotates. The sunlit side!
 
-> This is a maintained version of [MMM-EARTH by Mykle1](https://github.com/mykle1/MMM-EARTH). The idea and the module are Mykle1's, made with the help of cowboysdude and Strawberry 3.141. Thank you, Mykle1!
+> This is a newly maintained (2026) version of [MMM-EARTH by Mykle1](https://github.com/mykle1/MMM-EARTH). Thank you, Mykle1, for the original idea and module.
 >
 > New here: the module no longer gets stuck on "Hello, Mother Earth...", several copies can run side by side, and the Earth can be shown without its black background. See the [changelog](CHANGELOG.md).
 
 ## How we look - from 1,000,000 miles away!
 
-![](pix/7.gif)
-##
+![The moon passes in front of the Earth](pix/7.gif)
+
 On July 5th, 2016, the moon passed between DSCOVR and the Earth. EPIC snapped these images over a period of about 4 hours. In this set, the far side of the moon, which is never seen from Earth, passes by. The DSCOVR satellite is, at times, 1 million miles away, more than 4 times further away than the moon itself.
 
 ## EDIT! On August 21, 2017, MMM-EARTH captured a unique perspective of the Total Solar Eclipse!
@@ -29,9 +29,9 @@ NASA's Earth Polychromatic Imaging Camera (EPIC), aboard NOAA's DSCOVR satellite
 ## Info
 
 * No API key is necessary but these limits apply.
-* 50 requests per IP address per day.
+* 50 requests per IP address per day. One copy of the module uses about 48, and every copy asks for itself. So use a longer `updateInterval` when you have more: `60*60*1000` in both for two copies, `90*60*1000` in all for three.
 * If a request fails, the module logs the reason and tries again after 30 seconds, then waits longer each time, up to 1 hour.
-* If NASA has no pictures, the module says so, and shows them as soon as they are there. In December 2026 this was the case for `Lunar` mode.
+* If NASA has no pictures, the module says so and keeps trying. New pictures can take up to an hour to appear. In December 2026 this was the case for `Lunar` mode.
 * Needs Node.js 18 or newer.
 
 ## Installation
@@ -103,8 +103,9 @@ Other modules can hide and show the Earth with the notifications `HIDE_EARTH` an
 ## Credits
 
 This module would not be possible without the unfailing patience, generosity and kindness of:
-## cowboysdude (Module Developer Extraordinaire & Tutor) 
-Consultations and additions by:
-## Strawberry 3.141 (Super Genius).
-## Credit: NASA's Earth Polychromatic Imaging Camera (EPIC) team.
+
+* **cowboysdude** (Module Developer Extraordinaire & Tutor)
+* Consultations and additions by: **Strawberry 3.141** (Super Genius), [fewieden](https://github.com/fewieden) on GitHub
+* Code formatting by: **PeterVanco**
+* Credit: **NASA's Earth Polychromatic Imaging Camera (EPIC) team**
 
