@@ -2,6 +2,10 @@
 
 A MagicMirror module to display real time pictures of the Earth as it rotates. The sunlit side!
 
+> This is a maintained version of [MMM-EARTH by Mykle1](https://github.com/mykle1/MMM-EARTH). The idea and the module are Mykle1's, made with the help of cowboysdude and Strawberry 3.141. Thank you, Mykle1!
+>
+> New here: the module no longer gets stuck on "Hello, Mother Earth...", several copies can run side by side, and the Earth can be shown without its black background. See the [changelog](CHANGELOG.md).
+
 ## How we look - from 1,000,000 miles away!
 
 ![](pix/7.gif)
@@ -30,10 +34,34 @@ NASA's Earth Polychromatic Imaging Camera (EPIC), aboard NOAA's DSCOVR satellite
 * If NASA has no pictures, the module says so, and shows them as soon as they are there. In December 2026 this was the case for `Lunar` mode.
 * Needs Node.js 18 or newer.
 
-## Installation of module and dependencies
+## Installation
 
-* `git clone https://github.com/mykle1/MMM-EARTH.git` into `~/MagicMirror/modules` directory.
-* `npm install` in your `~/MagicMirror/modules/MMM-EARTH` directory.
+There are no dependencies, so `npm install` isn't needed.
+
+```bash
+cd ~/MagicMirror/modules
+git clone https://github.com/elentophanes/MMM-EARTH.git
+```
+
+### Update
+
+```bash
+cd ~/MagicMirror/modules/MMM-EARTH
+git pull
+```
+
+### Do you have the original version?
+
+Your settings keep working. Switch to this version with:
+
+```bash
+cd ~/MagicMirror/modules/MMM-EARTH
+git remote set-url origin https://github.com/elentophanes/MMM-EARTH.git
+git fetch origin
+git switch main
+```
+
+Restart MagicMirror after an installation or an update.
 
 ## Add to Config.js
 
@@ -55,14 +83,24 @@ NASA's Earth Polychromatic Imaging Camera (EPIC), aboard NOAA's DSCOVR satellite
 | `mode` | `Natural` | Natural, Enhanced, Lunar, naturalThumb, enhancedThumb. |
 | `updateInterval` | `30*60*1000` | Every 30 minutes = 48. DO NOT exceed 50 per day. |
 | `animationSpeed` | `3000` | The speed at which each new image fades in and out. |
-| `rotateInterval` | `15000` | The time between each new image. (Rotation) |
-| `initialLoadDelay` | `2500` | Module load delay in ms |
-| `retryDelay` | `2500`  |Delay to retry fetching data. |
-| `useHeader` | false | Must be set to true if you want a header |
+| `rotateInterval` | `10*1000` | The time between each new image. (Rotation) |
+| `useHeader` | `false` | Must be set to true if you want a header |
 | `header` | `"Your Header"` | Add header between the `""` if desired. |
 | `MaxWidth` | `"50%"`|  Choose width of image. Should be the same as MaxHeight. |
 | `MaxHeight` | `"50%"` | Choose height of image. Should be the same as MaxWidth. |
 | `roundCrop` | `false` | `true` cuts off the black background around the Earth, for mirrors with a coloured background. The circle follows the distance of the satellite. Not used in Lunar mode, because it would cut the moon. |
+
+`initialLoadDelay` and `retryDelay` from the original README have no effect. They can stay in your config.
+
+## Show and hide
+
+Other modules can hide and show the Earth with the notifications `HIDE_EARTH` and `SHOW_EARTH`.
+
+## Tests
+
+`npm test` runs the tests. They need no internet, and no MagicMirror.
+
+## Credits
 
 This module would not be possible without the unfailing patience, generosity and kindness of:
 ## cowboysdude (Module Developer Extraordinaire & Tutor) 
