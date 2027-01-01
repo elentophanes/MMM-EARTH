@@ -2,7 +2,7 @@
 
 A MagicMirror module to display real time pictures of the Earth as it rotates. The sunlit side!
 
-> This is a newly maintained (2026) version of [MMM-EARTH by Mykle1](https://github.com/mykle1/MMM-EARTH). Thank you, Mykle1, for the original idea and module.
+> This is a newly maintained (Since Dec 2026) version of [MMM-EARTH by Mykle1](https://github.com/mykle1/MMM-EARTH). Thank you, Mykle1, for the original idea and module.
 >
 > New here: the module no longer gets stuck on "Hello, Mother Earth...", several copies can run side by side, and the Earth can be shown without its black background. See the [changelog](CHANGELOG.md).
 
