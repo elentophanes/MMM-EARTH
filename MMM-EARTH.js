@@ -134,7 +134,28 @@ Module.register("MMM-EARTH", {
         // Measured in photos: the Earth's radius, in % of the photo's width, times the distance
         const size = this.config.mode.startsWith("enhanced") || this.config.mode == "Enhanced" ? 57100000 : 58950000;
         const radius = size / distance;
+        if (this.isMoonVisible(position, earth.lunar_j2000_position, radius, size)) { // The circle would cut the moon
+            return null;
+        }
         return radius > 0 && radius < 50 ? "circle(calc(" + radius.toFixed(2) + "% + 1px))" : null;
+    },
+
+    // Now and then the moon passes in front of the Earth or behind it, for a few hours.
+    // Both positions are in km, seen from the Earth. Sizes are in % of the photo's width.
+    isMoonVisible: function(satellite, moon, earthRadius, size) {
+        if (!moon) {
+            return false;
+        }
+        const earthView = [-satellite.x, -satellite.y, -satellite.z]; // from the satellite to the Earth
+        const moonView = [moon.x - satellite.x, moon.y - satellite.y, moon.z - satellite.z];
+        const earthDistance = Math.hypot(...earthView);
+        const moonDistance = Math.hypot(...moonView);
+        const cosine = earthView.reduce((sum, value, i) => sum + value * moonView[i], 0) / (earthDistance * moonDistance);
+        const scale = size / 6378; // % per radian: the Earth's radius is 6378 km
+        const offset = Math.acos(Math.min(1, cosine)) * scale; // from the middle of the Earth to the middle of the moon
+        const moonRadius = 1737 / moonDistance * scale;
+        const hidden = moonDistance > earthDistance && offset + moonRadius < earthRadius; // completely behind the Earth
+        return offset - moonRadius < 50 && !hidden;
     },
 
     /////  Add this function to the modules you want to control with voice //////

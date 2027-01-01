@@ -192,6 +192,65 @@ test("the round crop follows the distance, and is smaller for enhanced pictures"
     assert.equal(crop("enhancedThumb"), "circle(calc(38.07% + 1px))");
 });
 
+// The moon at a distance from the Earth, towards the satellite (or away from it, when negative), and km to the side
+const moon = (towards, aside) => {
+    const { x, y, z } = picture().dscovr_j2000_position;
+    const far = Math.hypot(x, y, z);
+    const flat = Math.hypot(x, y); // (-y, x, 0) is at a right angle to the satellite
+    return { x: x / far * towards - y / flat * aside, y: y / far * towards + x / flat * aside, z: z / far * towards };
+};
+const moonCrop = (position, mode = "Natural") => {
+    const { module } = startModule({ roundCrop: true, mode });
+    receive(module, [picture(1, { lunar_j2000_position: position })]);
+    return photo(module).img.style.clipPath;
+};
+
+test("the round crop is off while the moon is in the picture", () => {
+    for (const mode of ["Natural", "Enhanced", "naturalThumb", "enhancedThumb"]) {
+        for (const [where, position] of [
+            ["in front of the middle", moon(385000, 0)],
+            ["on the edge of the Earth", moon(385000, 4700)],
+            ["on the other edge", moon(385000, -4700)],
+            ["next to the Earth", moon(385000, 6500)],
+            ["behind the Earth, half visible", moon(-385000, 8000)]
+        ]) {
+            assert.equal(moonCrop(position, mode), undefined, `${mode}, ${where}`);
+        }
+    }
+});
+
+test("the round crop stays when the moon can't be seen, or its position is missing", () => {
+    for (const [where, position] of [
+        ["just outside the picture", moon(385000, 8500)],
+        ["just outside, on the other side", moon(385000, -8500)],
+        ["far to the side", moon(0, 385000)],
+        ["completely behind the Earth", moon(-385000, 0)],
+        ["no position", undefined],
+        ["null", null],
+        ["an empty position", {}],
+        ["text instead of numbers", { x: "a", y: "b", z: "c" }]
+    ]) {
+        assert.equal(moonCrop(position), "circle(calc(39.30% + 1px))", where);
+    }
+});
+
+test("with NASA's real numbers of 31 December 2026, the moon is far outside the picture", () => {
+    const { module } = startModule({ roundCrop: true });
+    receive(module, [picture(1, {
+        dscovr_j2000_position: { x: 392202.614316, y: -1166601.834046, z: -681280 },
+        lunar_j2000_position: { x: -377539.421666, y: -59708.672965, z: -55155.237931 }
+    })]);
+    assert.equal(photo(module).img.style.clipPath, "circle(calc(41.91% + 1px))");
+});
+
+test("the crop comes back for the next picture without the moon", () => {
+    const { module, seen } = startModule({ roundCrop: true });
+    receive(module, [picture(1, { lunar_j2000_position: moon(385000, 0) }), picture(2, { lunar_j2000_position: moon(0, 385000) })]);
+    assert.equal(photo(module).img.style.clipPath, undefined);
+    seen.intervals.at(-1).run();
+    assert.equal(photo(module).img.style.clipPath, "circle(calc(39.30% + 1px))");
+});
+
 test("HIDE_EARTH and SHOW_EARTH hide and show the module", () => {
     const { module } = startModule();
     const calls = [];
