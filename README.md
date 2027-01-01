@@ -102,6 +102,8 @@ Other modules can hide and show the Earth with the notifications `HIDE_EARTH` an
 
 ## Credits
 
+Original module by [Mykle1](https://github.com/mykle1). Maintained since 2026 by [Elentophanes](https://github.com/elentophanes).
+
 This module would not be possible without the unfailing patience, generosity and kindness of:
 
 * **cowboysdude** (Module Developer Extraordinaire & Tutor)
