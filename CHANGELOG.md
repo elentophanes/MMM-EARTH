@@ -6,7 +6,7 @@ The first version of this maintained fork. Settings from the original keep worki
 
 ### New
 
-- `roundCrop: true` cuts off the black background around the Earth. The circle follows the distance of the satellite.
+- `roundCrop: true` cuts off the black background around the Earth. The circle follows the distance of the satellite. When the moon passes in front of the Earth or behind it, those pictures are shown whole.
 - The module says so when NASA has no pictures, instead of loading forever.
 - Tests: `npm test`.
 
